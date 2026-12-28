@@ -38,6 +38,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -101,8 +102,7 @@ fun TopHeaderBanner(
         ) {
             // App Branding Title
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.clickable { /* no-op */ }
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     modifier = Modifier
@@ -125,10 +125,10 @@ fun TopHeaderBanner(
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "STUDIO PRO",
+                        text = "VidMagic",
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Black,
-                            letterSpacing = 1.sp
+                            letterSpacing = 0.5.sp
                         ),
                         color = Color.White
                     )
@@ -149,6 +149,7 @@ fun TopHeaderBanner(
                 Box {
                     Surface(
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .clip(RoundedCornerShape(20.dp))
                             .clickable { showLanguageMenu = true }
                             .border(1.dp, StudioBorder, RoundedCornerShape(20.dp))
@@ -230,6 +231,7 @@ fun TopHeaderBanner(
                 // User Google Avatar / Button
                 Surface(
                     modifier = Modifier
+                        .minimumInteractiveComponentSize()
                         .size(36.dp)
                         .clip(CircleShape)
                         .border(1.5.dp, StudioPrimary, CircleShape)
@@ -338,6 +340,7 @@ fun TopHeaderBanner(
             // Share & Earn Pill
             Surface(
                 modifier = Modifier
+                    .minimumInteractiveComponentSize()
                     .clip(RoundedCornerShape(14.dp))
                     .border(1.dp, StudioEmerald.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
                     .clickable { onOpenReferral() }
@@ -366,6 +369,7 @@ fun TopHeaderBanner(
             // Customer Support Pill
             Surface(
                 modifier = Modifier
+                    .minimumInteractiveComponentSize()
                     .clip(RoundedCornerShape(14.dp))
                     .border(1.dp, StudioSecondary.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
                     .clickable { onOpenSupport() }
@@ -394,6 +398,7 @@ fun TopHeaderBanner(
             // Owner Bank & Promo Admin Pill
             Surface(
                 modifier = Modifier
+                    .minimumInteractiveComponentSize()
                     .clip(RoundedCornerShape(14.dp))
                     .border(1.dp, StudioAmber.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
                     .clickable { onOpenAdminBank() }

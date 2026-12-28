@@ -14,7 +14,7 @@ class ExampleUnitTest {
     @Test
     fun testCustomerSupportEmailConfiguration() {
         assertEquals("rajmittal012340@gmail.com", CustomerSupportConfig.PRIMARY_SUPPORT_EMAIL)
-        assertEquals("Support Request - AI Media Studio Pro", CustomerSupportConfig.EMAIL_SUBJECT)
+        assertEquals("Support Request - VidMagic", CustomerSupportConfig.EMAIL_SUBJECT)
     }
 
     @Test

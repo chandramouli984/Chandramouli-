@@ -42,6 +42,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -87,6 +88,9 @@ fun GenZStudioScreen(
     onSelectSubTool: (GenZSubTool) -> Unit,
     memeTopText: String,
     memeBottomText: String,
+    viralMemeHook: String = "",
+    isMemeGenerating: Boolean = false,
+    onGenerateViralMeme: (String) -> Unit = {},
     onUpdateMemeText: (String, String) -> Unit,
     selectedAudioFilter: String,
     onSelectAudioFilter: (String) -> Unit,
@@ -480,6 +484,55 @@ fun GenZStudioScreen(
                         ),
                         singleLine = true
                     )
+
+                    Button(
+                        onClick = {
+                            focusManager.clearFocus()
+                            onGenerateViralMeme(memeTopText.ifBlank { "AI video editing at 2 AM" })
+                        },
+                        enabled = !isMemeGenerating,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("ai_generate_meme_button"),
+                        colors = ButtonDefaults.buttonColors(containerColor = StudioTertiary),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        if (isMemeGenerating) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = Color.White
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Writing Viral Meme...", fontWeight = FontWeight.Bold, color = Color.White)
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.AutoAwesome,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Generate Fresh Meme with Gemini", fontWeight = FontWeight.Bold, color = Color.White)
+                        }
+                    }
+
+                    if (viralMemeHook.isNotBlank()) {
+                        Surface(
+                            color = StudioTertiary.copy(alpha = 0.14f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, StudioTertiary.copy(alpha = 0.5f)),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "Social Hook: $viralMemeHook",
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                color = Color.White,
+                                modifier = Modifier.padding(10.dp)
+                            )
+                        }
+                    }
                 }
             }
         }

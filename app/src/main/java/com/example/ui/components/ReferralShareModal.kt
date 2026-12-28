@@ -84,7 +84,7 @@ fun ReferralShareModal(
     val context = LocalContext.current
     var inputCode by remember { mutableStateOf("") }
 
-    val shareAppMessage = "Create cinematic 4K videos, commercial presenter ads & viral Gen Z content on AI Media & Audio Studio Pro! Use my invite code ${referralState.userReferralCode} to get 10 EXTRA FREE DAYS + ₹121/mo plan discount: ${referralState.referralLink}"
+    val shareAppMessage = "Create cinematic 4K videos, commercial presenter ads & viral Gen Z content on VidMagic! Use my invite code ${referralState.userReferralCode} to get 10 EXTRA FREE DAYS + ₹121/mo plan discount: ${referralState.referralLink}"
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -215,8 +215,7 @@ fun ReferralShareModal(
                                         val clip = ClipData.newPlainText("Referral Code", referralState.userReferralCode)
                                         clipboard.setPrimaryClip(clip)
                                         Toast.makeText(context, "Code copied to clipboard!", Toast.LENGTH_SHORT).show()
-                                    },
-                                    modifier = Modifier.size(32.dp)
+                                    }
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.ContentCopy,

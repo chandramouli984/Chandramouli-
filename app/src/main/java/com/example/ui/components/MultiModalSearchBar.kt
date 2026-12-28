@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -128,8 +129,7 @@ fun MultiModalSearchBar(
                             )
                         }
                         IconButton(
-                            onClick = onClearAttachment,
-                            modifier = Modifier.size(20.dp)
+                            onClick = onClearAttachment
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
@@ -188,6 +188,7 @@ fun MultiModalSearchBar(
                         // Image Attachment Action Button
                         Surface(
                             modifier = Modifier
+                                .minimumInteractiveComponentSize()
                                 .size(34.dp)
                                 .clip(CircleShape)
                                 .clickable { onAttachImage() }
@@ -209,6 +210,7 @@ fun MultiModalSearchBar(
                         // Video Attachment Action Button
                         Surface(
                             modifier = Modifier
+                                .minimumInteractiveComponentSize()
                                 .size(34.dp)
                                 .clip(CircleShape)
                                 .clickable { onAttachVideo() }
@@ -242,11 +244,13 @@ fun MultiModalSearchBar(
                     shape = RoundedCornerShape(12.dp),
                     color = Color(0xFF1E293B),
                     border = androidx.compose.foundation.BorderStroke(0.8.dp, StudioBorder),
-                    modifier = Modifier.clickable {
-                        onQueryChange(tag)
-                        onSearchSubmit(tag)
-                        focusManager.clearFocus()
-                    }
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clickable {
+                            onQueryChange(tag)
+                            onSearchSubmit(tag)
+                            focusManager.clearFocus()
+                        }
                 ) {
                     Text(
                         text = "#$tag",

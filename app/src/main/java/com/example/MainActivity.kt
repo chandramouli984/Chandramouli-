@@ -45,9 +45,12 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ai.configureAppCheck
 import com.example.model.LocalizedStrings
 import com.example.model.StudioModule
 import com.example.ui.components.AdminBankModal
+import com.example.ui.components.AiErrorBanner
+import com.example.ui.components.AiOutputCard
 import com.example.ui.components.MultiModalSearchBar
 import com.example.ui.components.PaywallModal
 import com.example.ui.components.ReferralShareModal
@@ -75,6 +78,8 @@ import com.example.viewmodel.StudioViewModel
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Configure Firebase App Check with launch intent before any UI or Firebase operations.
+        configureAppCheck(this, intent)
         enableEdgeToEdge()
         setContent {
             MyApplicationTheme {
@@ -222,6 +227,22 @@ fun StudioAppMain(
                 currentLanguage = uiState.currentLanguage
             )
 
+            // Transparent AI Error & Live Search Creative Brief Banners
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                AiErrorBanner(
+                    errorMessage = uiState.aiErrorMessage,
+                    onDismiss = { viewModel.clearAiError() },
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                AiOutputCard(
+                    title = "Gemini Creative Brief",
+                    content = uiState.searchAiBrief,
+                    isLoading = uiState.isSearchBriefLoading,
+                    onDismiss = { viewModel.clearSearchAiBrief() },
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
+
             // Dynamic Module Content
             Box(modifier = Modifier.weight(1f)) {
                 when (uiState.currentModule) {
@@ -233,7 +254,7 @@ fun StudioAppMain(
                             onShareItem = { item ->
                                 val sendIntent = Intent().apply {
                                     action = Intent.ACTION_SEND
-                                    putExtra(Intent.EXTRA_TEXT, "Created with AI Media & Audio Studio Pro: ${item.title}\n${item.prompt}")
+                                    putExtra(Intent.EXTRA_TEXT, "Created with VidMagic: ${item.title}\n${item.prompt}")
                                     type = "text/plain"
                                 }
                                 context.startActivity(Intent.createChooser(sendIntent, "Share Studio Creation"))
@@ -250,13 +271,23 @@ fun StudioAppMain(
                             selectedAspectRatio = uiState.selectedAspectRatio,
                             onSelectAspectRatio = { viewModel.selectAspectRatio(it) },
                             onEnhancePrompt = { viewModel.enhanceImagePrompt() },
+                            isEnhancingPrompt = uiState.isAiTextLoading,
                             onGenerate = { viewModel.generateTextToImage() },
                             isGenerating = uiState.isGenerating,
                             progress = uiState.generationProgress,
                             statusMessage = uiState.generationStatusMessage,
+                            generatedBitmap = uiState.generatedImageBitmap,
                             lastGeneratedItem = uiState.lastGeneratedItem,
                             currentLanguage = uiState.currentLanguage,
-                            onSendToImageToVideo = { viewModel.navigateToModule(StudioModule.IMAGE_TO_VIDEO) }
+                            onSendToImageToVideo = { viewModel.navigateToModule(StudioModule.IMAGE_TO_VIDEO) },
+                            onShareImage = { item ->
+                                val sendIntent = Intent().apply {
+                                    action = Intent.ACTION_SEND
+                                    putExtra(Intent.EXTRA_TEXT, "Generated with VidMagic: ${item.title}\n${item.prompt}")
+                                    type = "text/plain"
+                                }
+                                context.startActivity(Intent.createChooser(sendIntent, "Share AI Image Details"))
+                            }
                         )
                     }
 
@@ -266,6 +297,10 @@ fun StudioAppMain(
                             onPromptChange = { viewModel.updateVideoPrompt(it) },
                             selectedDurationSeconds = uiState.videoDurationSeconds,
                             onSelectDuration = { viewModel.setVideoDuration(it) },
+                            onGenerateDirectorPlan = { viewModel.generateVideoDirectorPlan() },
+                            directorPlan = uiState.videoDirectorPlan,
+                            isDirectorPlanLoading = uiState.isDirectorPlanLoading,
+                            onDismissDirectorPlan = { viewModel.clearDirectorPlan() },
                             onGenerate = { viewModel.generateTextToVideo() },
                             isGenerating = uiState.isGenerating,
                             progress = uiState.generationProgress,
@@ -328,6 +363,7 @@ fun StudioAppMain(
                             selectedVoiceoverLanguage = uiState.selectedVoiceoverLanguage,
                             onSelectVoiceoverLanguage = { viewModel.setVoiceoverLanguage(it) },
                             onAutoGenerateScript = { viewModel.autoGenerateProductScript() },
+                            isAutoScriptLoading = uiState.isAiTextLoading,
                             onGenerate = { viewModel.generateProductPresenterAd() },
                             isGenerating = uiState.isGenerating,
                             progress = uiState.generationProgress,
@@ -351,6 +387,9 @@ fun StudioAppMain(
                             onSelectSubTool = { viewModel.selectGenZSubTool(it) },
                             memeTopText = uiState.memeTopText,
                             memeBottomText = uiState.memeBottomText,
+                            viralMemeHook = uiState.viralMemeHook,
+                            isMemeGenerating = uiState.isMemeGenerating,
+                            onGenerateViralMeme = { viewModel.generateViralMemeWithAi(it) },
                             onUpdateMemeText = { top, bottom -> viewModel.updateMemeText(top, bottom) },
                             selectedAudioFilter = uiState.selectedAudioFilter,
                             onSelectAudioFilter = { viewModel.selectAudioFilter(it) },

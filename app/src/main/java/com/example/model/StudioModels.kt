@@ -90,7 +90,7 @@ data class PromoCodeItem(
 
 object CustomerSupportConfig {
     const val PRIMARY_SUPPORT_EMAIL = "rajmittal012340@gmail.com"
-    const val EMAIL_SUBJECT = "Support Request - AI Media Studio Pro"
+    const val EMAIL_SUBJECT = "Support Request - VidMagic"
 }
 
 data class UserProfile(

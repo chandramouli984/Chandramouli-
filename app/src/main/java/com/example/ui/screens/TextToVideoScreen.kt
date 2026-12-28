@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Pause
@@ -70,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import com.example.model.AppLanguage
 import com.example.model.GeneratedMediaItem
 import com.example.model.LocalizedStrings
+import com.example.ui.components.AiOutputCard
 import com.example.ui.components.tapOutsideToDismiss
 import com.example.ui.theme.StudioAmber
 import com.example.ui.theme.StudioBorder
@@ -84,6 +86,10 @@ fun TextToVideoScreen(
     onPromptChange: (String) -> Unit,
     selectedDurationSeconds: Int,
     onSelectDuration: (Int) -> Unit,
+    onGenerateDirectorPlan: () -> Unit = {},
+    directorPlan: String = "",
+    isDirectorPlanLoading: Boolean = false,
+    onDismissDirectorPlan: () -> Unit = {},
     onGenerate: () -> Unit,
     isGenerating: Boolean,
     progress: Float,
@@ -304,6 +310,50 @@ fun TextToVideoScreen(
                 }
             }
         }
+
+        // Live Gemini AI Storyboard & Director Plan
+        Button(
+            onClick = {
+                focusManager.clearFocus()
+                onGenerateDirectorPlan()
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .testTag("generate_director_plan_button"),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = StudioCard,
+                contentColor = StudioSecondary
+            ),
+            border = androidx.compose.foundation.BorderStroke(1.dp, StudioSecondary),
+            shape = RoundedCornerShape(14.dp),
+            enabled = !isDirectorPlanLoading
+        ) {
+            if (isDirectorPlanLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    color = StudioSecondary,
+                    strokeWidth = 2.dp
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Writing Storyboard with Gemini...", fontWeight = FontWeight.Bold)
+            } else {
+                Icon(
+                    imageVector = Icons.Default.AutoAwesome,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("AI Director Storyboard Plan", fontWeight = FontWeight.Bold)
+            }
+        }
+
+        AiOutputCard(
+            title = "Gemini Director Storyboard",
+            content = directorPlan,
+            isLoading = isDirectorPlanLoading,
+            onDismiss = onDismissDirectorPlan
+        )
 
         // Generate Button
         Button(

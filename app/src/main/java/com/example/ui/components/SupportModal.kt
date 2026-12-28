@@ -206,8 +206,7 @@ fun SupportModal(
                                         val clip = ClipData.newPlainText("Support Email", supportEmail)
                                         clipboard.setPrimaryClip(clip)
                                         Toast.makeText(context, "Support email copied!", Toast.LENGTH_SHORT).show()
-                                    },
-                                    modifier = Modifier.size(28.dp)
+                                    }
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.ContentCopy,
@@ -230,7 +229,7 @@ fun SupportModal(
                                         putExtra(Intent.EXTRA_SUBJECT, subject)
                                         putExtra(
                                             Intent.EXTRA_TEXT,
-                                            "Hello AI Media Studio Support Team,\n\nI need assistance with:\n[Describe your inquiry or issue here]\n\nApp: AI Media & Audio Studio Pro v1.0\nDevice: Android"
+                                            "Hello VidMagic Support Team,\n\nI need assistance with:\n[Describe your inquiry or issue here]\n\nApp: VidMagic v1.0\nDevice: Android"
                                         )
                                     }
                                     context.startActivity(Intent.createChooser(emailIntent, "Send Support Email"))

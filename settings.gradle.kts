@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "AI Media & Audio Studio Pro"
+rootProject.name = "VidMagic"
 
 include(":app")

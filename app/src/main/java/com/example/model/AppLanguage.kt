@@ -32,7 +32,7 @@ object LocalizedStrings {
     }
 
     private val englishStrings = mapOf(
-        "app_title" to "AI Media & Audio Studio Pro",
+        "app_title" to "VidMagic",
         "trial_status" to "FREE TRIAL • %d Days Left",
         "pro_active" to "PRO ACTIVE • Renews %s",
         "trial_expired" to "TRIAL EXPIRED • Subscribe @ ₹121/mo",
@@ -65,7 +65,7 @@ object LocalizedStrings {
         "recent_creations" to "Recent Studio Creations",
         "cloud_synced" to "Cloud Synced • Offline Available",
         "google_signed_in" to "Google Account Active",
-        "paywall_title" to "Unlock Unlimited AI Studio Pro",
+        "paywall_title" to "Unlock Unlimited VidMagic Pro",
         "paywall_subtitle" to "Zero credit limits. Create endless 4K videos, commercial ads & viral content.",
         "paywall_price" to "₹121 / month",
         "paywall_badge" to "All-Inclusive Plan",
@@ -74,7 +74,7 @@ object LocalizedStrings {
     )
 
     private val teluguStrings = mapOf(
-        "app_title" to "AI మీడియా & ఆడియో స్టూడియో ప్రో",
+        "app_title" to "VidMagic",
         "trial_status" to "ఉచిత ట్రయల్ • %d రోజులు మిగిలి ఉన్నాయి",
         "pro_active" to "ప్రో యాక్టివ్ • రెన్యూవల్ %s",
         "trial_expired" to "ట్రయల్ ముగిసింది • ₹121/నెలకు సబ్‌స్క్రైబ్ చేసుకోండి",
@@ -107,7 +107,7 @@ object LocalizedStrings {
         "recent_creations" to "ఇటీవలి సృష్టిలు",
         "cloud_synced" to "క్లౌడ్ సమకాలీకరించబడింది • ఆఫ్‌లైన్ లభ్యం",
         "google_signed_in" to "గూగుల్ ఖాతా యాక్టివ్",
-        "paywall_title" to "అపరిమిత AI స్టూడియో ప్రో అన్‌లాక్ చేయండి",
+        "paywall_title" to "అపరిమిత VidMagic ప్రో అన్‌లాక్ చేయండి",
         "paywall_subtitle" to "జీరో క్రెడిట్ పరిమితులు. అపరిమిత 4K వీడియోలు మరియు ప్రకటనలు రూపొందించండి.",
         "paywall_price" to "₹121 / నెలకు",
         "paywall_badge" to "పూర్తి ఫీచర్ల ప్లాన్",
@@ -116,7 +116,7 @@ object LocalizedStrings {
     )
 
     private val tamilStrings = mapOf(
-        "app_title" to "AI மீடியா & ஆடியோ ஸ்டுடியோ ப்ரோ",
+        "app_title" to "VidMagic",
         "trial_status" to "இலவச சோதனை • %d நாட்கள் உள்ளன",
         "pro_active" to "ப்ரோ ஆக்டிவ் • புதுப்பிப்பு %s",
         "trial_expired" to "சோதனை முடிந்தது • ₹121/மாதம் சந்தா பெறவும்",
@@ -149,7 +149,7 @@ object LocalizedStrings {
         "recent_creations" to "சமீபத்திய படைப்புகள்",
         "cloud_synced" to "கிளவுட் இணைக்கப்பட்டது • ஆஃப்லைன் தயார்",
         "google_signed_in" to "கூகிள் கணக்கு செயலில் உள்ளது",
-        "paywall_title" to "வரம்பற்ற AI ஸ்டுடியோ ப்ரோ திறக்கவும்",
+        "paywall_title" to "வரம்பற்ற VidMagic ப்ரோ திறக்கவும்",
         "paywall_subtitle" to "ஜீரோ கிரெடிட் வரம்பு. 4K வீடியோக்கள் & விளம்பரங்களை வரம்பில்லாமல் உருவாக்கவும்.",
         "paywall_price" to "₹121 / மாதம்",
         "paywall_badge" to "அனைத்தும் உள்ளடக்கிய திட்டம்",
@@ -158,7 +158,7 @@ object LocalizedStrings {
     )
 
     private val malayalamStrings = mapOf(
-        "app_title" to "AI മീഡിയ & ഓഡിയോ സ്റ്റുഡിയോ പ്രോ",
+        "app_title" to "VidMagic",
         "trial_status" to "സൗജന്യ ട്രയൽ • %d ദിവസങ്ങൾ ബാക്കി",
         "pro_active" to "പ്രോ ആക്ടീവ് • പുതുക്കൽ %s",
         "trial_expired" to "ട്രയൽ കാലാവധി കഴിഞ്ഞു • ₹121/മാസം സബ്സ്ക്രൈബ് ചെയ്യുക",
@@ -191,7 +191,7 @@ object LocalizedStrings {
         "recent_creations" to "സമീപകാല സൃഷ്ടികൾ",
         "cloud_synced" to "ക്ലൗഡ് സിങ്ക് ചെയ്തു • ഓഫ്‌ലൈൻ ലഭ്യം",
         "google_signed_in" to "ഗൂഗിൾ അക്കൗണ്ട് സജീവം",
-        "paywall_title" to "അൺലിമിറ്റഡ് AI സ്റ്റുഡിയോ പ്രോ അൺലോക്ക് ചെയ്യുക",
+        "paywall_title" to "അൺലിമിറ്റഡ് VidMagic പ്രോ അൺലോക്ക് ചെയ്യുക",
         "paywall_subtitle" to "ക്രെഡിറ്റ് പരിധികളില്ല. പരിധിയില്ലാത്ത 4K വീഡിയോകളും പരസ്യങ്ങളും സൃഷ്ടിക്കുക.",
         "paywall_price" to "₹121 / മാസം",
         "paywall_badge" to "സമ്പൂർണ്ണ പ്ലാൻ",
@@ -200,7 +200,7 @@ object LocalizedStrings {
     )
 
     private val kannadaStrings = mapOf(
-        "app_title" to "AI ಮೀಡಿಯಾ & ಆಡಿಯೋ ಸ್ಟುಡಿಯೋ ಪ್ರೊ",
+        "app_title" to "VidMagic",
         "trial_status" to "ಉಚಿತ ಪ್ರಯೋಗ • %d ದಿನಗಳು ಬಾಕಿ",
         "pro_active" to "ಪ್ರೊ ಸಕ್ರಿಯ • ನವೀಕರಣ %s",
         "trial_expired" to "ಪ್ರಯೋಗ ಮುಕ್ತಾಯವಾಗಿದೆ • ₹121/ತಿಂಗಳಿಗೆ ಚಂದಾದಾರರಾಗಿ",
@@ -233,7 +233,7 @@ object LocalizedStrings {
         "recent_creations" to "ಇತ್ತೀಚಿನ ರಚನೆಗಳು",
         "cloud_synced" to "ಕ್ಲೌಡ್ ಸಿಂಕ್ ಆಗಿದೆ • ಆಫ್‌ಲೈನ್ ಲಭ್ಯವಿದೆ",
         "google_signed_in" to "ಗೂಗಲ್ ಖಾತೆ ಸಕ್ರಿಯವಾಗಿದೆ",
-        "paywall_title" to "ಅನಿಯಮಿತ AI ಸ್ಟುಡಿಯೋ ಪ್ರೊ ಅನ್‌ಲಾಕ್ ಮಾಡಿ",
+        "paywall_title" to "ಅನಿಯಮಿತ VidMagic ಪ್ರೊ ಅನ್‌ಲಾಕ್ ಮಾಡಿ",
         "paywall_subtitle" to "ಶೂನ್ಯ ಕ್ರೆಡಿಟ್ ಮಿತಿಗಳು. ಅನಿಯಮಿತ 4K ವೀಡಿಯೊಗಳು ಮತ್ತು ಜಾಹೀರಾತುಗಳನ್ನು ರಚಿಸಿ.",
         "paywall_price" to "₹121 / ತಿಂಗಳಿಗೆ",
         "paywall_badge" to "ಸಂಪೂರ್ಣ ಯೋಜನೆ",

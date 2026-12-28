@@ -56,6 +56,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,6 +98,7 @@ fun ProductPresenterScreen(
     selectedVoiceoverLanguage: AppLanguage,
     onSelectVoiceoverLanguage: (AppLanguage) -> Unit,
     onAutoGenerateScript: () -> Unit,
+    isAutoScriptLoading: Boolean = false,
     onGenerate: () -> Unit,
     isGenerating: Boolean,
     progress: Float,
@@ -294,25 +296,34 @@ fun ProductPresenterScreen(
 
                     Surface(
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .clip(RoundedCornerShape(8.dp))
-                            .clickable { onAutoGenerateScript() }
+                            .clickable(enabled = !isAutoScriptLoading) { onAutoGenerateScript() }
                             .border(1.dp, StudioAmber, RoundedCornerShape(8.dp))
                             .testTag("ai_auto_scriptwriter_button"),
                         color = StudioAmber.copy(alpha = 0.15f)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.AutoAwesome,
-                                contentDescription = null,
-                                tint = StudioAmber,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
+                            if (isAutoScriptLoading) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(14.dp),
+                                    strokeWidth = 2.dp,
+                                    color = StudioAmber
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Default.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = StudioAmber,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "AI Auto-Pitch",
+                                text = if (isAutoScriptLoading) "Writing..." else "AI Auto-Pitch",
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = StudioAmber
                             )

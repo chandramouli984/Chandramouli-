@@ -1,7 +1,10 @@
 package com.example.viewmodel
 
+import android.graphics.Bitmap
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.ai.StudioAiService
 import com.example.model.AppLanguage
 import com.example.model.AspectRatio
 import com.example.model.AttachmentType
@@ -19,12 +22,16 @@ import com.example.model.SubscriptionState
 import com.example.model.TimelineTrackItem
 import com.example.model.UserProfile
 import com.example.model.VideoMotionPreset
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
+
+private const val TAG = "StudioViewModel"
 
 data class StudioUiState(
     val currentModule: StudioModule = StudioModule.HOME,
@@ -39,6 +46,15 @@ data class StudioUiState(
     val generationProgress: Float = 0f,
     val generationStatusMessage: String = "",
     val lastGeneratedItem: GeneratedMediaItem? = null,
+    val generatedImageBitmap: Bitmap? = null,
+    val isAiTextLoading: Boolean = false,
+    val aiErrorMessage: String? = null,
+    val searchAiBrief: String = "",
+    val isSearchBriefLoading: Boolean = false,
+    val videoDirectorPlan: String = "",
+    val isDirectorPlanLoading: Boolean = false,
+    val viralMemeHook: String = "",
+    val isMemeGenerating: Boolean = false,
     val toastMessage: String? = null,
 
     // Referral & Sharing System state (10-Day Free Referral Rewards)
@@ -96,7 +112,9 @@ data class StudioUiState(
     val isTimelinePlaying: Boolean = false
 )
 
-class StudioViewModel : ViewModel() {
+class StudioViewModel(
+    private val aiService: StudioAiService = StudioAiService()
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(StudioUiState())
     val uiState: StateFlow<StudioUiState> = _uiState.asStateFlow()
@@ -425,13 +443,67 @@ class StudioViewModel : ViewModel() {
         )
     }
 
+    fun clearAiError() {
+        _uiState.value = _uiState.value.copy(aiErrorMessage = null)
+    }
+
+    fun clearSearchAiBrief() {
+        _uiState.value = _uiState.value.copy(searchAiBrief = "")
+    }
+
+    fun clearDirectorPlan() {
+        _uiState.value = _uiState.value.copy(videoDirectorPlan = "")
+    }
+
     fun submitSearch(query: String) {
-        // Pre-fill target module prompt based on query
+        val cleanQuery = query.trim()
+        if (cleanQuery.isBlank() && _uiState.value.searchAttachment.type == AttachmentType.NONE) {
+            return
+        }
+        val effectiveQuery = cleanQuery.ifBlank { "Creative studio concept matching attached reference" }
         _uiState.value = _uiState.value.copy(
-            imagePrompt = query,
-            videoPrompt = query,
-            toastMessage = "Search prompt synced across Studio modules"
+            imagePrompt = effectiveQuery,
+            videoPrompt = effectiveQuery,
+            isSearchBriefLoading = true,
+            searchAiBrief = "",
+            aiErrorMessage = null
         )
+        viewModelScope.launch {
+            try {
+                val attachmentDesc = when (_uiState.value.searchAttachment.type) {
+                    AttachmentType.IMAGE_REFERENCE -> "Reference image attached: ${_uiState.value.searchAttachment.name} (${_uiState.value.searchAttachment.details})"
+                    AttachmentType.VIDEO_REFERENCE -> "Reference video attached: ${_uiState.value.searchAttachment.name} (${_uiState.value.searchAttachment.details})"
+                    AttachmentType.NONE -> "Text only"
+                }
+                val result = aiService.generateSearchBrief(
+                    query = effectiveQuery,
+                    attachmentContext = attachmentDesc,
+                    language = _uiState.value.currentLanguage,
+                    onChunk = { partial ->
+                        _uiState.value = _uiState.value.copy(searchAiBrief = partial)
+                    }
+                )
+                _uiState.value = _uiState.value.copy(
+                    isSearchBriefLoading = false,
+                    searchAiBrief = result,
+                    toastMessage = "Gemini creative brief ready!"
+                )
+            } catch (e: TimeoutCancellationException) {
+                Log.e(TAG, "Search AI brief timed out", e)
+                _uiState.value = _uiState.value.copy(
+                    isSearchBriefLoading = false,
+                    aiErrorMessage = "AI brief timed out. Please try again."
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Search AI brief failed", e)
+                _uiState.value = _uiState.value.copy(
+                    isSearchBriefLoading = false,
+                    aiErrorMessage = e.localizedMessage ?: "Failed to generate AI creative brief."
+                )
+            }
+        }
     }
 
     // Text to Image actions
@@ -448,48 +520,109 @@ class StudioViewModel : ViewModel() {
     }
 
     fun enhanceImagePrompt() {
-        val current = _uiState.value.imagePrompt.ifBlank { "Futuristic creative landscape" }
-        val enhanced = "$current, dramatic volumetric lighting, cinematic color grading, 8k ultra-sharp detail, masterpiece composition"
-        _uiState.value = _uiState.value.copy(imagePrompt = enhanced)
+        val current = _uiState.value.imagePrompt
+        val preset = _uiState.value.selectedStylePreset
+        val lang = _uiState.value.currentLanguage
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isAiTextLoading = true,
+                aiErrorMessage = null
+            )
+            try {
+                val enhanced = aiService.enhanceImagePrompt(
+                    rawPrompt = current,
+                    stylePreset = preset,
+                    language = lang,
+                    onChunk = { partial ->
+                        _uiState.value = _uiState.value.copy(imagePrompt = partial)
+                    }
+                )
+                if (enhanced.isNotBlank()) {
+                    _uiState.value = _uiState.value.copy(
+                        imagePrompt = enhanced,
+                        isAiTextLoading = false,
+                        toastMessage = "Prompt enhanced with Gemini AI!"
+                    )
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        isAiTextLoading = false,
+                        aiErrorMessage = "AI returned an empty prompt enhancement."
+                    )
+                }
+            } catch (e: TimeoutCancellationException) {
+                Log.e(TAG, "Prompt enhancement timed out", e)
+                _uiState.value = _uiState.value.copy(
+                    isAiTextLoading = false,
+                    aiErrorMessage = "Prompt enhancement timed out. Please try again."
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Prompt enhancement failed", e)
+                _uiState.value = _uiState.value.copy(
+                    isAiTextLoading = false,
+                    aiErrorMessage = e.localizedMessage ?: "Prompt enhancement failed."
+                )
+            }
+        }
     }
 
     fun generateTextToImage() {
+        val prompt = _uiState.value.imagePrompt
+        val preset = _uiState.value.selectedStylePreset
+        val ratio = _uiState.value.selectedAspectRatio
+        val lang = _uiState.value.currentLanguage
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
                 isGenerating = true,
-                generationProgress = 0.1f,
-                generationStatusMessage = "Synthesizing text latent vectors..."
+                generationProgress = 0.2f,
+                generationStatusMessage = "Generating ${preset.label} image with Gemini (may take 30–60s)...",
+                aiErrorMessage = null
             )
-            delay(600)
-            _uiState.value = _uiState.value.copy(
-                generationProgress = 0.45f,
-                generationStatusMessage = "Rendering ${_uiState.value.selectedStylePreset.label} style textures..."
-            )
-            delay(700)
-            _uiState.value = _uiState.value.copy(
-                generationProgress = 0.85f,
-                generationStatusMessage = "Upscaling to high-resolution 4K..."
-            )
-            delay(500)
-
-            val newItem = GeneratedMediaItem(
-                id = UUID.randomUUID().toString(),
-                title = _uiState.value.imagePrompt.take(30).ifBlank { "Studio Visual" },
-                prompt = _uiState.value.imagePrompt,
-                type = MediaType.IMAGE,
-                drawableResName = "hero_studio_banner",
-                timestampFormatted = "Just now",
-                language = _uiState.value.currentLanguage,
-                tags = listOf(_uiState.value.selectedStylePreset.label, _uiState.value.selectedAspectRatio.label)
-            )
-
-            _uiState.value = _uiState.value.copy(
-                isGenerating = false,
-                generationProgress = 1.0f,
-                lastGeneratedItem = newItem,
-                recentCreations = listOf(newItem) + _uiState.value.recentCreations,
-                toastMessage = "4K Image Generated Successfully!"
-            )
+            try {
+                val bitmap = aiService.generateStudioImage(
+                    prompt = prompt,
+                    stylePreset = preset,
+                    aspectRatio = ratio
+                )
+                val newItem = GeneratedMediaItem(
+                    id = UUID.randomUUID().toString(),
+                    title = prompt.take(32).ifBlank { "Gemini Studio Visual" },
+                    prompt = prompt.ifBlank { preset.label },
+                    type = MediaType.IMAGE,
+                    drawableResName = null,
+                    timestampFormatted = "Just now",
+                    language = lang,
+                    tags = listOf(preset.label, ratio.label, "Gemini AI")
+                )
+                _uiState.value = _uiState.value.copy(
+                    isGenerating = false,
+                    generationProgress = 1.0f,
+                    generationStatusMessage = "Ready",
+                    generatedImageBitmap = bitmap,
+                    lastGeneratedItem = newItem,
+                    recentCreations = listOf(newItem) + _uiState.value.recentCreations,
+                    toastMessage = "AI Image Generated Successfully!"
+                )
+            } catch (e: TimeoutCancellationException) {
+                Log.e(TAG, "Image generation timed out", e)
+                _uiState.value = _uiState.value.copy(
+                    isGenerating = false,
+                    generationProgress = 0f,
+                    generationStatusMessage = "",
+                    aiErrorMessage = "Image generation timed out after 60 seconds. Please retry."
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Image generation failed", e)
+                _uiState.value = _uiState.value.copy(
+                    isGenerating = false,
+                    generationProgress = 0f,
+                    generationStatusMessage = "",
+                    aiErrorMessage = e.localizedMessage ?: "AI image generation failed. Ensure Firebase Blaze billing is active for image models."
+                )
+            }
         }
     }
 
@@ -620,15 +753,130 @@ class StudioViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(selectedVoiceoverLanguage = language)
     }
 
-    fun autoGenerateProductScript() {
-        val scripts = when (_uiState.value.currentLanguage) {
-            AppLanguage.TELUGU -> "ఈ అద్భుతమైన వైర్‌లెస్ హెడ్‌ఫోన్‌లతో సరికొత్త సంగీత అనుభవాన్ని పొందండి. 40 గంటల బ్యాటరీ లైఫ్ మరియు క్రిస్టల్ క్లియర్ సౌండ్!"
-            AppLanguage.TAMIL -> "இந்த புதிய வயர்லெஸ் ஹெட்ஃபோன்களுடன் தூய ஒலி அனுபவத்தைப் பெறுங்கள். 40 மணிநேர பேட்டரி மற்றும் மிகச்சிறந்த நாய்ஸ் கேன்சலேஷன்!"
-            AppLanguage.MALAYALAM -> "ഈ അത്ഭുതകരമായ വയർലെസ് ഹെഡ്‌ഫോണുകൾ ഉപയോഗിച്ച് മികച്ച ശബ്ദം ആസ്വദിക്കൂ. 40 മണിക്കൂർ ബാറ്ററി ബാക്കപ്പ്!"
-            AppLanguage.KANNADA -> "ಈ ನವೀನ ವೈರ್‌ಲೆಸ್ ಹೆಡ್‌ಫೋನ್ ಮೂಲಕ ಸ್ಪಷ್ಟ ಸಂಗೀತವನ್ನು ಆನಂದಿಸಿ. 40 ಗಂಟೆಗಳ ದೀರ್ಘ ಬ್ಯಾಟರಿ ಬಾಳಿಕೆ!"
-            AppLanguage.ENGLISH -> "Upgrade to pure acoustic perfection with next-gen Active Noise Cancellation, ergonomic memory foam, and 40-hour ultra battery life. Grab yours today for an exclusive price!"
+    fun generateVideoDirectorPlan() {
+        val prompt = _uiState.value.videoPrompt
+        val duration = _uiState.value.videoDurationSeconds
+        val lang = _uiState.value.currentLanguage
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isDirectorPlanLoading = true,
+                videoDirectorPlan = "",
+                aiErrorMessage = null
+            )
+            try {
+                val plan = aiService.generateVideoDirectorPlan(
+                    prompt = prompt,
+                    durationSeconds = duration,
+                    language = lang,
+                    onChunk = { partial ->
+                        _uiState.value = _uiState.value.copy(videoDirectorPlan = partial)
+                    }
+                )
+                _uiState.value = _uiState.value.copy(
+                    isDirectorPlanLoading = false,
+                    videoDirectorPlan = plan,
+                    toastMessage = "AI Storyboard & Director Plan ready!"
+                )
+            } catch (e: TimeoutCancellationException) {
+                Log.e(TAG, "Director plan timed out", e)
+                _uiState.value = _uiState.value.copy(
+                    isDirectorPlanLoading = false,
+                    aiErrorMessage = "Director plan timed out. Please try again."
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Director plan failed", e)
+                _uiState.value = _uiState.value.copy(
+                    isDirectorPlanLoading = false,
+                    aiErrorMessage = e.localizedMessage ?: "Failed to create AI Director Plan."
+                )
+            }
         }
-        _uiState.value = _uiState.value.copy(adScript = scripts)
+    }
+
+    fun generateViralMemeWithAi(topic: String) {
+        val lang = _uiState.value.currentLanguage
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isMemeGenerating = true,
+                aiErrorMessage = null
+            )
+            try {
+                val result = aiService.generateViralMeme(topic = topic, language = lang)
+                _uiState.value = _uiState.value.copy(
+                    isMemeGenerating = false,
+                    memeTopText = result.topText,
+                    memeBottomText = result.bottomText,
+                    viralMemeHook = result.hookLine,
+                    toastMessage = "Fresh viral meme generated with Gemini!"
+                )
+            } catch (e: TimeoutCancellationException) {
+                Log.e(TAG, "Meme generation timed out", e)
+                _uiState.value = _uiState.value.copy(
+                    isMemeGenerating = false,
+                    aiErrorMessage = "Meme generation timed out. Please retry."
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Meme generation failed", e)
+                _uiState.value = _uiState.value.copy(
+                    isMemeGenerating = false,
+                    aiErrorMessage = e.localizedMessage ?: "Meme generation failed."
+                )
+            }
+        }
+    }
+
+    fun autoGenerateProductScript() {
+        val productBrief = _uiState.value.adScript.ifBlank {
+            "Premium wireless noise-cancelling headphones with 40-hour battery life and spatial audio"
+        }
+        val lang = _uiState.value.selectedVoiceoverLanguage
+        val targetSec = if (_uiState.value.isAutoDurationMode) 20 else _uiState.value.manualDurationSeconds
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isAiTextLoading = true,
+                aiErrorMessage = null
+            )
+            try {
+                val script = aiService.generateProductAdScript(
+                    productContext = productBrief,
+                    language = lang,
+                    targetSeconds = targetSec,
+                    onChunk = { partial ->
+                        _uiState.value = _uiState.value.copy(adScript = partial)
+                    }
+                )
+                if (script.isNotBlank()) {
+                    _uiState.value = _uiState.value.copy(
+                        adScript = script,
+                        isAiTextLoading = false,
+                        toastMessage = "${lang.displayName} ad script written by Gemini!"
+                    )
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        isAiTextLoading = false,
+                        aiErrorMessage = "AI returned an empty ad script."
+                    )
+                }
+            } catch (e: TimeoutCancellationException) {
+                Log.e(TAG, "Ad script generation timed out", e)
+                _uiState.value = _uiState.value.copy(
+                    isAiTextLoading = false,
+                    aiErrorMessage = "Ad script generation timed out. Please try again."
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Ad script generation failed", e)
+                _uiState.value = _uiState.value.copy(
+                    isAiTextLoading = false,
+                    aiErrorMessage = e.localizedMessage ?: "Failed to generate ad script."
+                )
+            }
+        }
     }
 
     val calculatedAutoDurationSeconds: Int

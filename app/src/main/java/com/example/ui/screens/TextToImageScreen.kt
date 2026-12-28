@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -44,11 +45,13 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -80,13 +83,16 @@ fun TextToImageScreen(
     selectedAspectRatio: AspectRatio,
     onSelectAspectRatio: (AspectRatio) -> Unit,
     onEnhancePrompt: () -> Unit,
+    isEnhancingPrompt: Boolean = false,
     onGenerate: () -> Unit,
     isGenerating: Boolean,
     progress: Float,
     statusMessage: String,
+    generatedBitmap: Bitmap? = null,
     lastGeneratedItem: GeneratedMediaItem?,
     currentLanguage: AppLanguage,
     onSendToImageToVideo: () -> Unit,
+    onShareImage: (GeneratedMediaItem) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val focusManager = LocalFocusManager.current
@@ -174,8 +180,9 @@ fun TextToImageScreen(
                 ) {
                     Surface(
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .clip(RoundedCornerShape(8.dp))
-                            .clickable {
+                            .clickable(enabled = !isEnhancingPrompt) {
                                 focusManager.clearFocus()
                                 onEnhancePrompt()
                             }
@@ -187,15 +194,23 @@ fun TextToImageScreen(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.AutoAwesome,
-                                contentDescription = null,
-                                tint = StudioSecondary,
-                                modifier = Modifier.size(16.dp)
-                            )
+                            if (isEnhancingPrompt) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(14.dp),
+                                    strokeWidth = 2.dp,
+                                    color = StudioSecondary
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Default.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = StudioSecondary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = LocalizedStrings.getString("enhance_prompt", currentLanguage),
+                                text = if (isEnhancingPrompt) "Enhancing..." else LocalizedStrings.getString("enhance_prompt", currentLanguage),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = StudioSecondary
                             )
@@ -371,16 +386,32 @@ fun TextToImageScreen(
                             .background(Color(0xFF0F172A)),
                         contentAlignment = Alignment.Center
                     ) {
-                        val imgResId = item.drawableResName?.let {
-                            context.resources.getIdentifier(it, "drawable", context.packageName)
-                        } ?: 0
-                        if (imgResId != 0) {
+                        if (generatedBitmap != null) {
                             Image(
-                                painter = painterResource(id = imgResId),
+                                bitmap = generatedBitmap.asImageBitmap(),
                                 contentDescription = item.title,
                                 modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
+                                contentScale = ContentScale.Fit
                             )
+                        } else {
+                            val imgResId = item.drawableResName?.let {
+                                context.resources.getIdentifier(it, "drawable", context.packageName)
+                            } ?: 0
+                            if (imgResId != 0) {
+                                Image(
+                                    painter = painterResource(id = imgResId),
+                                    contentDescription = item.title,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Default.Image,
+                                    contentDescription = item.title,
+                                    tint = StudioSecondary,
+                                    modifier = Modifier.size(48.dp)
+                                )
+                            }
                         }
                     }
 
@@ -419,19 +450,21 @@ fun TextToImageScreen(
                             )
                         }
 
-                        // Download / Save
+                        // Share action (replaces dead download placeholder)
                         Surface(
                             modifier = Modifier
-                                .size(40.dp)
+                                .minimumInteractiveComponentSize()
+                                .size(44.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .border(1.dp, StudioBorder, RoundedCornerShape(10.dp))
-                                .clickable { /* download action */ },
+                                .clickable { onShareImage(item) }
+                                .testTag("share_generated_image_button"),
                             color = Color(0xFF0F172A)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Default.Download,
-                                    contentDescription = "Download",
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = "Share generated image",
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp)
                                 )

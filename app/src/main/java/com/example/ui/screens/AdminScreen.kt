@@ -649,8 +649,7 @@ fun AdminScreen(
                                         val clip = ClipData.newPlainText("Webhook URL", "https://api.aimediastudio.pro/v1/webhook/razorpay")
                                         clipboard.setPrimaryClip(clip)
                                         Toast.makeText(context, "Webhook URL copied!", Toast.LENGTH_SHORT).show()
-                                    },
-                                    modifier = Modifier.size(28.dp)
+                                    }
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.ContentCopy,
@@ -878,7 +877,7 @@ fun AdminScreen(
                                         onClick = {
                                             generatedPreviewCode = onGenerateAlphanumericCode(generatorPrefix, generatorLength)
                                         },
-                                        modifier = Modifier.size(36.dp).testTag("admin_reroll_code_button")
+                                        modifier = Modifier.testTag("admin_reroll_code_button")
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Refresh,
@@ -1093,8 +1092,7 @@ fun AdminScreen(
                                     )
 
                                     IconButton(
-                                        onClick = { onDeletePromoCode(promo.code) },
-                                        modifier = Modifier.size(32.dp)
+                                        onClick = { onDeletePromoCode(promo.code) }
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Delete,
